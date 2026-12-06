@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin CMS — Riki Teguh Maulana Portfolio</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0b0d12">
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("riki-dev-theme");
+                var theme = saved === "light" || saved === "dark" ? saved : "dark";
+                document.documentElement.setAttribute("data-theme", theme);
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) {
+                    meta.setAttribute("content", theme === "light" ? "#f5f7fb" : "#0b0d12");
+                }
+            } catch (e) {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="/style.css?v=4">
+    <link rel="stylesheet" href="/admin/admin.css?v=1">
+</head>
+<body class="admin-body">
+    <header class="site-header scrolled">
+        <div class="container nav-inner">
+            <a href="/" class="brand-logo" aria-label="Riki Teguh Maulana Portfolio Home">
+                Riki<span class="brand-accent"> Teguh Maulana</span>
+                <span class="admin-header-badge">Admin</span>
+            </a>
+
+            <div class="nav-actions admin-nav-actions">
+                <a href="/" class="btn btn-secondary btn-sm">
+                    <span>View Site</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="7" y1="17" x2="17" y2="7"></line>
+                        <polyline points="7 7 17 7 17 17"></polyline>
+                    </svg>
+                </a>
+
+                <button
+                    type="button"
+                    id="admin-theme-toggle"
+                    class="icon-btn theme-toggle-btn"
+                    aria-label="Switch to light mode"
+                    aria-pressed="false"
+                    title="Toggle light/dark theme"
+                >
+                    <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
+
+                <div id="admin-user-bar" class="admin-user-bar" hidden>
+                    <span id="admin-user-email" class="admin-user-email"></span>
+                    <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        <div class="container">
+            <div id="setup-banner" class="admin-alert admin-alert--warn" hidden>
+                <strong>Supabase belum dikonfigurasi.</strong>
+                <span>
+                    Jalankan SQL di <code>supabase/schema.sql</code>, buat akun admin di Supabase Auth, lalu isi
+                    <code>url</code> dan <code>anonKey</code> di file <code>supabase-config.js</code> agar login dan penyimpanan aktif.
+                </span>
+            </div>
+
+            <!-- LOGIN VIEW -->
+            <section id="admin-login-view" class="admin-login-wrap">
+                <div class="admin-card admin-login-card">
+                    <div class="admin-card-head">
+                        <span class="bento-badge">Protected Route</span>
+                        <h1 class="admin-login-title">Admin Sign In</h1>
+                        <p class="admin-muted">Sign in with your Supabase admin account to manage descriptions, About photo, and projects.</p>
+                    </div>
+
+                    <div id="login-error" class="admin-alert admin-alert--error" role="alert" hidden></div>
+
+                    <form id="login-form" class="admin-form">
+                        <div class="form-field">
+                            <label for="login-email">Email</label>
+                            <input type="email" id="login-email" autocomplete="email" placeholder="admin@example.com" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" autocomplete="current-password" placeholder="Enter your password" required>
+                        </div>
+
+                        <button type="submit" id="login-submit-btn" class="btn btn-primary btn-full">
+                            Sign In to Dashboard
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- DASHBOARD VIEW -->
+            <section id="admin-dashboard-view" class="admin-dashboard" hidden>
+                <div class="admin-dashboard-top">
+                    <div>
+                        <span class="section-kicker">Content Management</span>
+                        <h1 class="section-title">Portfolio Dashboard</h1>
+                    </div>
+
+                    <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+                        <button type="button" class="admin-tab active" role="tab" aria-selected="true" aria-controls="panel-content" data-tab="content">
+                            Descriptions &amp; Content
+                        </button>
+                        <button type="button" class="admin-tab" role="tab" aria-selected="false" aria-controls="panel-about-photo" data-tab="about-photo">
+                            About Photo
+                        </button>
+                        <button type="button" class="admin-tab" role="tab" aria-selected="false" aria-controls="panel-projects" data-tab="projects">
+                            Projects (CRUD)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 1: SITE DESCRIPTIONS & CONTENT -->
+                <div id="panel-content" class="admin-panel" role="tabpanel">
+                    <form id="content-form" class="admin-card admin-form">
+                        <div class="admin-form-section">
+                            <h2 class="admin-section-title">Hero Section</h2>
+                            <div class="admin-form-grid">
+                                <div class="form-field">
+                                    <label for="field-hero-greeting">Greeting Badge</label>
+                                    <input type="text" id="field-hero-greeting" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="field-typing-phrases">Typing Phrases (comma separated)</label>
+                                    <input type="text" id="field-typing-phrases" placeholder="Web Developer, Frontend Developer" required>
+                                </div>
+                                <div class="form-field admin-span-2">
+                                    <label for="field-hero-tagline">Hero Tagline / Description</label>
+                                    <textarea id="field-hero-tagline" rows="2" required></textarea>
+                                </div>
+                                <div class="form-field admin-span-2">
+                                    <label for="field-cv-url">Download CV URL</label>
+                                    <input type="url" id="field-cv-url" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="admin-form-section">
+                            <h2 class="admin-section-title">About &amp; Profile Details</h2>
+                            <div class="admin-form-grid">
+                                <div class="form-field admin-span-2">
+                                    <label for="field-about-heading">About Heading</label>
+                                    <input type="text" id="field-about-heading" required>
+                                </div>
+                                <div class="form-field admin-span-2">
+                                    <label for="field-about-bio-1">About Bio — Paragraph 1</label>
+                                    <textarea id="field-about-bio-1" rows="3" required></textarea>
+                                </div>
+                                <div class="form-field admin-span-2">
+                                    <label for="field-about-bio-2">About Bio — Paragraph 2</label>
+                                    <textarea id="field-about-bio-2" rows="3" required></textarea>
+                                </div>
+                                <div class="form-field">
+                                    <label for="field-profile-name">Profile Name</label>
+                                    <input type="text" id="field-profile-name" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="field-profile-role">Role</label>
+                                    <input type="text" id="field-profile-role" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="field-profile-location">Location</label>
+                                    <input type="text" id="field-profile-location" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="field-profile-availability">Availability Status</label>
+                                    <input type="text" id="field-profile-availability" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="admin-form-section">
+                            <h2 class="admin-section-title">Contact Section</h2>
+                            <div class="admin-form-grid">
+                                <div class="form-field admin-span-2">
+                                    <label for="field-contact-title">Contact Heading</label>
+                                    <input type="text" id="field-contact-title" required>
+                                </div>
+                                <div class="form-field admin-span-2">
+                                    <label for="field-contact-desc">Contact Description</label>
+                                    <textarea id="field-contact-desc" rows="2" required></textarea>
+                                </div>
+                                <div class="form-field">
+                                    <label for="field-email">Email</label>
+                                    <input type="email" id="field-email" required>
+                                </div>
+                                <div class="form-field">
+                                    <label for="field-phone">Phone Display</label>
+                                    <input type="text" id="field-phone" required>
+                                </div>
+                                <div class="form-field admin-span-2">
+                                    <label for="field-whatsapp-url">WhatsApp URL</label>
+                                    <input type="url" id="field-whatsapp-url" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="admin-form-actions">
+                            <button type="submit" id="save-content-btn" class="btn btn-primary">
+                                Save All Descriptions
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- TAB 2: ABOUT PHOTO -->
+                <div id="panel-about-photo" class="admin-panel" role="tabpanel" hidden>
+                    <div class="admin-card admin-photo-grid">
+                        <div class="admin-photo-preview-col">
+                            <span class="bento-badge">Current About Photo</span>
+                            <div class="admin-about-preview-box">
+                                <img id="about-photo-preview" src="/assets/profile.webp" alt="About portrait preview">
+                            </div>
+                            <p class="admin-muted admin-small">Displayed inside the Profile card in the About section.</p>
+                        </div>
+
+                        <form id="about-photo-form" class="admin-form">
+                            <h2 class="admin-section-title">Replace About Photo</h2>
+                            <p class="admin-muted">Upload a new portrait image (JPG, PNG, or WebP, max 5 MB) to Supabase Storage, or paste an image URL.</p>
+
+                            <div class="form-field">
+                                <label for="about-photo-file">Choose Image File</label>
+                                <input type="file" id="about-photo-file" accept="image/jpeg,image/png,image/webp">
+                            </div>
+
+                            <div class="form-field">
+                                <label for="about-photo-url-input">Or Image URL</label>
+                                <input type="text" id="about-photo-url-input" placeholder="https://... (auto-filled on upload)">
+                            </div>
+
+                            <div class="admin-form-actions">
+                                <button type="submit" id="save-about-photo-btn" class="btn btn-primary">
+                                    Save About Photo
+                                </button>
+                                <button type="button" id="reset-about-photo-btn" class="btn btn-secondary">
+                                    Reset to Default Photo
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TAB 3: PROJECTS CRUD -->
+                <div id="panel-projects" class="admin-panel" role="tabpanel" hidden>
+                    <div class="admin-projects-toolbar">
+                        <div>
+                            <h2 class="admin-section-title">Manage Projects</h2>
+                            <p class="admin-muted admin-small">Add, edit, delete, or upload custom thumbnails for your portfolio projects.</p>
+                        </div>
+                        <button type="button" id="add-project-btn" class="btn btn-primary">
+                            + Add Project
+                        </button>
+                    </div>
+
+                    <div id="admin-projects-list" class="admin-projects-list"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- PROJECT ADD / EDIT MODAL -->
+    <div id="project-modal" class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" hidden>
+        <div class="admin-modal-backdrop" data-close-modal="true"></div>
+        <div class="admin-modal-dialog admin-card">
+            <div class="admin-modal-header">
+                <h2 id="project-modal-title" class="admin-section-title">Add Project</h2>
+                <button type="button" id="close-project-modal-btn" class="icon-btn" aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="project-form" class="admin-form">
+                <input type="hidden" id="project-id">
+
+                <div class="admin-form-grid">
+                    <div class="form-field">
+                        <label for="project-title">Project Title</label>
+                        <input type="text" id="project-title" placeholder="e.g. SayurMart" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="project-category">Category</label>
+                        <input type="text" id="project-category" list="project-category-options" placeholder="Full-Stack, Frontend, Web App" required>
+                        <datalist id="project-category-options">
+                            <option value="Full-Stack"></option>
+                            <option value="Frontend"></option>
+                            <option value="Web App"></option>
+                        </datalist>
+                    </div>
+                    <div class="form-field admin-span-2">
+                        <label for="project-description">Description</label>
+                        <textarea id="project-description" rows="3" placeholder="Concise professional description..." required></textarea>
+                    </div>
+                    <div class="form-field admin-span-2">
+                        <label for="project-tech">Tech Stack (comma separated)</label>
+                        <input type="text" id="project-tech" placeholder="TypeScript, Next.js, Tailwind CSS, Supabase">
+                    </div>
+                    <div class="form-field">
+                        <label for="project-live-url">Live Demo URL</label>
+                        <input type="text" id="project-live-url" placeholder="https://... or #home">
+                    </div>
+                    <div class="form-field">
+                        <label for="project-github-url">GitHub Repository URL</label>
+                        <input type="url" id="project-github-url" placeholder="https://github.com/...">
+                    </div>
+                    <div class="form-field">
+                        <label for="project-sort-order">Display Order</label>
+                        <input type="number" id="project-sort-order" value="0" min="0">
+                    </div>
+                    <div class="form-field">
+                        <label for="project-mockup-type">Fallback Mockup (if no thumbnail)</label>
+                        <select id="project-mockup-type">
+                            <option value="">None / Default</option>
+                            <option value="portfolio">Portfolio Mockup</option>
+                            <option value="taskapp">Kanban Task App Mockup</option>
+                        </select>
+                    </div>
+                    <div class="form-field admin-span-2">
+                        <label for="project-thumb-file">Upload Project Thumbnail (JPG, PNG, WebP — max 5 MB)</label>
+                        <input type="file" id="project-thumb-file" accept="image/jpeg,image/png,image/webp">
+                    </div>
+                    <div class="form-field admin-span-2">
+                        <label for="project-thumb-url">Or Thumbnail URL / Path</label>
+                        <input type="text" id="project-thumb-url" placeholder="https://... or assets/sayurmart.webp">
+                    </div>
+                </div>
+
+                <div id="project-thumb-preview-wrap" class="admin-thumb-preview-wrap" hidden>
+                    <img id="project-thumb-preview" src="" alt="Project thumbnail preview">
+                </div>
+
+                <div class="admin-form-actions">
+                    <button type="submit" id="save-project-btn" class="btn btn-primary">Save Project</button>
+                    <button type="button" id="cancel-project-btn" class="btn btn-secondary">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/supabase-config.js"></script>
+    <script src="/data.js?v=2"></script>
+    <script src="/admin/admin.js?v=2"></script>
+</body>
+</html>

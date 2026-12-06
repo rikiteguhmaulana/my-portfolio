@@ -1,306 +1,453 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Riki Teguh Maulana - Web Developer Junior</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Riki Teguh Maulana — Web Developer</title>
+    <meta name="description" content="Portfolio of Riki Teguh Maulana, a Web Developer building clean, responsive, and interactive web applications with modern frontend and backend technologies.">
+    <meta name="keywords" content="Riki Teguh Maulana, Web Developer, Frontend Developer, Portfolio, JavaScript, TypeScript, React, Next.js">
+    <meta name="author" content="Riki Teguh Maulana">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0b0d12">
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Riki Teguh Maulana — Web Developer">
+    <meta property="og:description" content="Transforming concepts into interactive realities, one project at a time. Explore projects, tech stack, and contact details.">
+    <meta property="og:image" content="profile.jpg">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Riki Teguh Maulana — Web Developer">
+    <meta name="twitter:description" content="Transforming concepts into interactive realities, one project at a time.">
+    <meta name="twitter:image" content="profile.jpg">
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
-</head> 
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Apply saved theme before first paint to prevent FOUC -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("riki-dev-theme");
+                var theme = saved === "light" || saved === "dark" ? saved : "dark";
+                document.documentElement.setAttribute("data-theme", theme);
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) {
+                    meta.setAttribute("content", theme === "light" ? "#f5f7fb" : "#0b0d12");
+                }
+            } catch (e) {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="style.css?v=7">
+</head>
 <body>
-    <header id="navbar">
-    <nav class="nav-container animate-on-scroll slide-in-top">
-            <div class="logo">
-                Riki<span class="logo-accent">-dev</span>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header" id="navbar">
+        <div class="container nav-inner">
+            <a href="#home" class="brand-logo" aria-label="Riki Teguh Maulana Home">
+                Riki<span class="brand-accent"> Teguh Maulana</span>
+            </a>
+
+            <nav class="nav-desktop" aria-label="Primary navigation">
+                <ul class="nav-list">
+                    <li><a href="#home" class="nav-link active" aria-current="page">Home</a></li>
+                    <li><a href="#about" class="nav-link">About</a></li>
+                    <li><a href="#projects" class="nav-link">Projects</a></li>
+                    <li><a href="#contact" class="nav-link">Contact</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <button
+                    type="button"
+                    id="theme-toggle"
+                    class="icon-btn theme-toggle-btn"
+                    aria-label="Switch to light mode"
+                    aria-pressed="false"
+                    title="Toggle light/dark theme"
+                >
+                    <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
+
+                <button
+                    type="button"
+                    id="hamburger"
+                    class="icon-btn hamburger-btn"
+                    aria-label="Open navigation menu"
+                    aria-expanded="false"
+                    aria-controls="mobile-menu"
+                >
+                    <span class="hamburger-lines" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                </button>
             </div>
-            
-            <ul class="nav-menu" id="nav-menu">
-                <li><a href="#home" class="nav-link active">Home</a></li>
-                <li><a href="#about" class="nav-link">About</a></li>
-                <li><a href="#projects" class="nav-link">Projects</a></li>
-                <li><a href="#contact" class="nav-link">Contact</a></li>
+        </div>
+
+        <nav id="mobile-menu" class="mobile-menu" aria-label="Mobile navigation" hidden>
+            <ul class="mobile-nav-list">
+                <li><a href="#home" class="nav-link mobile-nav-link active" aria-current="page">Home</a></li>
+                <li><a href="#about" class="nav-link mobile-nav-link">About</a></li>
+                <li><a href="#projects" class="nav-link mobile-nav-link">Projects</a></li>
+                <li><a href="#contact" class="nav-link mobile-nav-link">Contact</a></li>
             </ul>
-            
-            <div class="nav-social">
-                <a href="https://github.com/rikiteguhmaulana" aria-label="GitHub" class="social-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            <div class="mobile-menu-footer">
+                <a
+                    id="mobile-cv-btn"
+                    href="https://drive.google.com/file/d/1HyKs_mSvoVvG-9qEbCGtXUZhVkcSSu3R/view?usp=drive_link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-primary btn-full"
+                    aria-label="Download Riki Teguh Maulana CV (opens in a new tab)"
+                >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
                     </svg>
+                    <span>Download CV</span>
                 </a>
-                <a href="https://www.tiktok.com/@yourrkyyy" aria-label="TikTok" class="social-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
-                    </svg>
-                </a>
-                <a href="https://wa.me/6287740111563" aria-label="WhatsApp" class="social-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
-                    </svg>
-                </a>
-            </div>
-            
-            <div class="hamburger" id="hamburger">
-                <span></span>
-                <span></span>
-                <span></span>
             </div>
         </nav>
     </header>
 
-    <main>
-        <section id="home" class="hero">
-            <div class="container">
-                <div class="hero-content">
-                    <div class="hero-text">
-                        <p class="greeting">Hello, I'm Riki Teguh Maulana 👋</p>
-                        <h1 class="hero-title">
-                            <span id="typing-text">Junior Web Developer</span>
-                            <span class="cursor">|</span>
-                        </h1>
-                        <p class="hero-quote">Transforming concepts into interactive realities, one project at a time</p>
-                        <div class="hero-buttons">
-                            <button class="glow-genz-button">Download CV</button>
-                        </div>
-                        <div class="hero-social">
-                            <a href="https://instagram.com/rikiitm_" class="hero-social-icon" aria-label="Instagram" target="_blank">
-                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                     <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5zm4.25 4.25a5 5 0 1 1 0 10a5 5 0 0 1 0-10zm0 1.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7zm5.25-.88a1.13 1.13 0 1 1-2.26 0a1.13 1.13 0 0 1 2.26 0z"/>
-                                </svg>
-                            </a>
-                            <a href="https://wa.me/6287740111563" target="_blank" class="hero-social-icon" aria-label="WhatsApp">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
-                                </svg>
-                            </a>
-                            <a href="https://www.tiktok.com/@yourrkyyy" class="hero-social-icon" aria-label="TikTok">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
-                                </svg>
-                            </a>
-                            <a href="https://github.com/rikiteguhmaulana" class="hero-social-icon" aria-label="GitHub">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                                </svg>
-                            </a>
+    <main id="main-content">
+        <!-- HERO SECTION -->
+        <section id="home" class="hero-section">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <div class="hero-eyebrow">
+                        <span class="eyebrow-dot" aria-hidden="true"></span>
+                        <span id="hero-greeting-text">Hello, I'm Riki Teguh Maulana</span>
+                    </div>
+
+                    <h1 class="hero-title">
+                        <span id="typing-text">Web Developer</span><span class="typing-cursor" aria-hidden="true">|</span>
+                    </h1>
+
+                    <p class="hero-tagline" id="hero-tagline">
+                        Transforming concepts into interactive realities, one project at a time
+                    </p>
+
+                    <div class="hero-actions">
+                        <a
+                            id="hero-start-project-btn"
+                            href="#send-message"
+                            class="btn btn-primary"
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                            <span>Start a Project</span>
+                        </a>
+
+                        <a href="#projects" class="btn btn-secondary">
+                            <span>View Projects</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
+                    </div>
+
+                    <div class="hero-socials-wrap">
+                        <span class="socials-label">Connect</span>
+                        <div class="social-row" id="hero-socials" aria-label="Social media links"></div>
+                    </div>
+                </div>
+
+                <div class="hero-visual">
+                    <div class="hero-art-frame">
+                        <div class="hero-art-glow" aria-hidden="true"></div>
+                        <div class="hero-art-card">
+                            <img
+                                src="assets/hero-vector.png"
+                                alt="Developer illustration highlighting Network Engineering, Cyber Security, Programming, and IoT"
+                                width="1920"
+                                height="1080"
+                                fetchpriority="high"
+                                decoding="async"
+                            >
+                            <div class="hero-art-glitch hero-art-glitch--a" aria-hidden="true"></div>
+                            <div class="hero-art-glitch hero-art-glitch--b" aria-hidden="true"></div>
+                            <div class="hero-art-scanline" aria-hidden="true"></div>
+                            <div class="hero-art-sparks" aria-hidden="true">
+                                <span></span><span></span><span></span><span></span><span></span><span></span>
+                                <span></span><span></span><span></span><span></span><span></span><span></span>
+                            </div>
                         </div>
                     </div>
-                            <div class="hero-visual">
-                                <div class="avatar-container">
-                                    <!-- Matahari (Sun) - Elemento visual central -->
-                                    <div class="sun-core">
-                                        <img src="profile.jpg" alt="Sun Image">
-                                    </div>
 
-                                    <button class="orbit-icon html random-orbit" type="button">
-                                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML Icon" style="width: 100%; height: 100%; object-fit: contain;">
-                                    </button>
-
-                                    <button class="orbit-icon css random-orbit" type="button">
-                                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" alt="CSS Icon" style="width: 100%; height: 100%; object-fit: contain;">
-                                    </button>
-
-                                    <button class="orbit-icon js random-orbit" type="button">
-                                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" alt="JavaScript Icon" style="width: 100%; height: 100%; object-fit: contain;">
-                                    </button>
-
-                                    <button class="orbit-icon react random-orbit" type="button">
-                                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="React Icon" style="width: 100%; height: 100%; object-fit: contain;">
-                                    </button>
-
-                                    <button class="orbit-icon nodejs random-orbit" type="button">
-                                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="Node.js Icon" style="width: 100%; height: 100%; object-fit: contain;">
-                                    </button>
-
-                                    <button class="orbit-icon python random-orbit" type="button">
-                                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python Icon" style="width: 100%; height: 100%; object-fit: contain;">
-                                    </button>
-
-                                    <button class="orbit-icon git random-orbit" type="button">
-                                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git Icon" style="width: 100%; height: 100%; object-fit: contain;">
-                                    </button>
-
-                                    <button class="orbit-icon php random-orbit" type="button">
-                                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg" alt="PHP Icon" style="width: 100%; height: 100%; object-fit: contain;">
-                                    </button>
-
-                                    <button class="orbit-icon xampp random-orbit" type="button">
-                                        <img src="https://cdn2.iconfinder.com/data/icons/pack1-baco-flurry-icons-style/512/XAMPP.png" alt="XAMPP Icon" style="width: 100%; height: 100%; object-fit: contain;">
-                                    </button>
-                                </div>
-                            </div>
+                    <div class="hero-stack-panel" aria-label="Core tech stack">
+                        <div class="hero-stack-header">
+                            <span class="hero-stack-label">Core Tech Stack</span>
+                            <span class="hero-stack-sub">Riki Teguh Maulana</span>
+                        </div>
+                        <div class="hero-stack-grid" id="hero-stack-grid"></div>
+                    </div>
                 </div>
             </div>
         </section>
 
+        <!-- ABOUT SECTION (BENTO GRID) -->
         <section id="about" class="section">
             <div class="container">
-                <h2 class="section-title">About Me</h2>
-                <div class="about-content">
-                    <div class="about-text slide-in-left">
-                <p>I am a passionate Junior Web Developer dedicated to creating engaging and functional web experiences. With expertise in HTML, CSS, JavaScript, and modern frameworks, I am committed to delivering high-quality digital solutions.</p>
-                <p>I believe technology should be accessible and add value to users. Every project I work on is an opportunity to learn and grow while contributing positively to the developer community.</p>
-                        <div class="skills">
-                            <h3>Skills & Technologies</h3>
-                            <div class="skills-grid">
-                                <span class="skill-tag">HTML5</span>
-                                <span class="skill-tag">CSS3</span>
-                                <span class="skill-tag">JavaScript</span>
-                                <span class="skill-tag">Node.js</span>
-                                <span class="skill-tag">Git</span>
-                                <span class="skill-tag">PHP</span>
-                                <span class="skill-tag">XAMPP</span>
-                                <span class="skill-tag">UI/UX</span>
-                                <span class="skill-tag">Responsive Design</span>
+                <div class="section-header reveal">
+                    <span class="section-kicker">About</span>
+                    <h2 class="section-title" id="about-heading">Crafting reliable, user-centered web experiences</h2>
+                </div>
+
+                <div class="bento-grid">
+                    <article class="bento-card bento-bio reveal">
+                        <div class="bento-card-head">
+                            <span class="bento-badge">Background</span>
+                            <h3 class="bento-title">Who I Am</h3>
+                        </div>
+                        <p class="bento-text" id="about-bio-1">
+                            I am Riki Teguh Maulana, a Web Developer dedicated to building engaging, accessible, and functional web applications using modern frontend and backend technologies.
+                        </p>
+                        <p class="bento-text" id="about-bio-2">
+                            I believe thoughtful software should be clear, fast, and valuable to real users. Every project is an opportunity to refine engineering craft and solve practical problems cleanly.
+                        </p>
+                        <!-- TODO: Add education, certifications, or specific role summary here when ready -->
+                    </article>
+
+                    <aside class="bento-card bento-profile reveal">
+                        <div class="about-profile-header">
+                            <div class="about-photo-wrap">
+                                <picture id="about-photo-picture">
+                                    <source srcset="assets/profile.webp" type="image/webp">
+                                    <img
+                                        id="about-photo-img"
+                                        src="profile.jpg"
+                                        alt="Portrait photo of Riki Teguh Maulana"
+                                        width="720"
+                                        height="1045"
+                                        loading="lazy"
+                                        decoding="async"
+                                    >
+                                </picture>
+                            </div>
+                            <div class="about-profile-meta">
+                                <span class="bento-badge">Profile</span>
+                                <h3 class="bento-title" id="about-profile-name">Riki Teguh Maulana</h3>
+                                <p class="about-profile-role" id="about-profile-role">Web Developer</p>
                             </div>
                         </div>
-                    </div>
-                    <div class="about-visual slide-in-right">
-                        <div class="code-animation">
-                            <div class="code-line">const developer = {</div>
-                            <div class="code-line indent">name: 'Riki Teguh Maulana',</div>
-                            <div class="code-line indent">role: 'Web Developer',</div>
-                            <div class="code-line indent">passion: 'Creating amazing web experiences'</div>
-                            <div class="code-line">};</div>
+                        <dl class="profile-facts">
+                            <div class="fact-row">
+                                <dt>Role</dt>
+                                <dd id="about-fact-role">Web Developer</dd>
+                            </div>
+                            <div class="fact-row">
+                                <dt>Location</dt>
+                                <dd id="about-fact-location">Majalengka, West Java</dd>
+                            </div>
+                            <div class="fact-row">
+                                <dt>Status</dt>
+                                <dd>
+                                    <span class="status-pill">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <!-- TODO: Customize availability note in data.js if needed -->
+                                        <span id="about-fact-status">Open for collaborations</span>
+                                    </span>
+                                </dd>
+                            </div>
+                        </dl>
+                        <a
+                            href="https://github.com/rikiteguhmaulana"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-text-link"
+                        >
+                            <span>View GitHub profile</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="7" y1="17" x2="17" y2="7"></line>
+                                <polyline points="7 7 17 7 17 17"></polyline>
+                            </svg>
+                        </a>
+                    </aside>
+
+                    <article class="bento-card bento-skills reveal">
+                        <div class="bento-card-head">
+                            <span class="bento-badge">Capabilities</span>
+                            <h3 class="bento-title">Technologies &amp; Tools</h3>
                         </div>
-                    </div>
+                        <div class="skills-columns" id="skills-bento-grid"></div>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <section id="projects" class="section">
+        <!-- PROJECTS SECTION -->
+        <section id="projects" class="section section-alt">
             <div class="container">
-                <h2 class="section-title">My Projects</h2>
-                <div class="projects-grid slide-in-up">
-                    <div class="project-card">
-                        <div class="project-image">
-                             <img src="Projek/sayurmart.JPG" alt="SayurMart">
-                        </div>
-                        <div class="project-content">
-                            <h3>SayurMart</h3>
-                            <p>Sebuah website jual beli sayur online yang dirancang untuk memudahkan konsumen membeli sayuran segar langsung dari petani atau supplier. Sistem ini menyediakan katalog produk, fitur transaksi online, serta manajemen data produk dan pesanan.</p>
-                            <div class="project-tech">
-                                <span>TypeScript</span>
-                                <span>Next.js</span>
-                                <span>Tailwind CSS</span>
-                                <span>HeroUI</span>
-                                <span>TanStack Query</span>
-                                <span>Supabase</span>
-                            </div>
-                            <div class="project-links">
-                                <a href="https://fe-sayurmart.vercel.app/" class="project-link">Live Demo</a>
-                                <a href="#" class="project-link">GitHub</a>
-                            </div>
-                        </div>
+                <div class="section-header-row reveal">
+                    <div class="section-header">
+                        <span class="section-kicker">Projects</span>
+                        <h2 class="section-title">Selected Work</h2>
                     </div>
-                    <div class="project-card">
-                        <div class="project-image">
-                            <img src="Projek/sayurmart.JPG" alt="Web Portofolio">
-                        </div>
-                        <div class="project-content">
-                            <h3>Portfolio Website</h3>
-                            <p>An interactive portfolio website with animations and responsive design to showcase work.</p>
-                            <div class="project-tech">
-                                <span>HTML</span>
-                                <span>CSS</span>
-                                <span>JavaScript</span>
-                            </div>
-                            <div class="project-links">
-                                <a href="#" class="project-link">Live Demo</a>
-                                <a href="#" class="project-link">GitHub</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="project-card">
-                        <div class="project-image">
-                            <img src="Projek/sayurmart.JPG" alt="Aplikasi Manajemen Tugas">
-                        </div>
-                        <div class="project-content">
-                            <h3>Task Management App</h3>
-                            <p>A task management application with drag-and-drop and real-time collaboration features.</p>
-                            <div class="project-tech">
-                                <span>Vue.js</span>
-                                <span>Firebase</span>
-                                <span>Tailwind CSS</span>
-                            </div>
-                            <div class="project-links">
-                                <a href="#" class="project-link">Live Demo</a>
-                                <a href="#" class="project-link">GitHub</a>
-                            </div>
-                        </div>
-                    </div>
+
+                    <div class="filter-bar" id="project-filters" role="group" aria-label="Filter projects by category"></div>
                 </div>
+
+                <div class="projects-grid" id="projects-grid"></div>
             </div>
         </section>
 
+        <!-- CONTACT SECTION -->
         <section id="contact" class="section">
             <div class="container">
-                <h2 class="section-title">Get In Touch</h2>
-                <div class="contact-content">
-                    <div class="contact-info slide-in-left">
-                        <p>Let's collaborate! I am always open to discussing exciting projects and new opportunities.</p>
-                        <div class="contact-details">
-                            <div class="contact-item">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                <div class="section-header reveal">
+                    <span class="section-kicker">Contact</span>
+                    <h2 class="section-title">Get In Touch</h2>
+                </div>
+
+                <div class="contact-grid">
+                    <div class="contact-card contact-cta-card reveal">
+                        <h3 class="contact-card-title" id="contact-card-title">Let's build something together</h3>
+                        <p class="contact-card-desc" id="contact-card-desc">
+                            I am always open to discussing web development projects, collaborations, and new opportunities. Reach out directly or grab a copy of my CV.
+                        </p>
+
+                        <div class="contact-cta-buttons">
+                            <a
+                                id="contact-cv-btn"
+                                href="https://drive.google.com/file/d/1HyKs_mSvoVvG-9qEbCGtXUZhVkcSSu3R/view?usp=drive_link"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="btn btn-primary"
+                                aria-label="Download Riki Teguh Maulana CV (opens in a new tab)"
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
                                 </svg>
-                                <span>rikiteguh.m22@gmail.com</span>
-                            </div>
-                            <div class="contact-item">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M6.62 10.79c1.44 2.83 3.76 5.15 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
-                                </svg>
-                                <span>+62 8774-0111-563</span>
-                            </div>
-                            <div class="contact-item">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                                </svg>
-                                <span>Majalengka, Jawa Barat</span>
-                            </div>
+                                <span>Download CV</span>
+                            </a>
+
+                            <a
+                                id="contact-wa-btn"
+                                href="https://wa.me/6287740111563"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="btn btn-secondary"
+                            >
+                                <span>WhatsApp</span>
+                            </a>
+
+                            <a
+                                id="contact-email-btn"
+                                href="mailto:rikiteguh.m22@gmail.com"
+                                class="btn btn-secondary"
+                            >
+                                <span>Email</span>
+                            </a>
                         </div>
-                        <div class="social-links">
-                            <a href="https://github.com/rikiteguhmaulana" class="social-link" aria-label="GitHub">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                                </svg>
-                            </a>
-                            <a href="https://instagram.com/rikiitm_" class="social-link" aria-label="Instagram">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5zm4.25 4.25a5 5 0 1 1 0 10a5 5 0 0 1 0-10zm0 1.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7zm5.25-.88a1.13 1.13 0 1 1-2.26 0a1.13 1.13 0 0 1 2.26 0z"/>
-                                </svg>
-                            </a>
-                            <a href="https://wa.me/6287740111563" class="social-link" aria-label="WhatsApp">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488"/>
-                                </svg>
-                            </a>
+
+                        <ul class="contact-meta-list">
+                            <li class="contact-meta-item">
+                                <span class="contact-meta-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                                    </svg>
+                                </span>
+                                <a id="contact-email-link" href="mailto:rikiteguh.m22@gmail.com">rikiteguh.m22@gmail.com</a>
+                            </li>
+                            <li class="contact-meta-item">
+                                <span class="contact-meta-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                    </svg>
+                                </span>
+                                <a id="contact-wa-link" href="https://wa.me/6287740111563" target="_blank" rel="noopener noreferrer">+62 877-4011-563</a>
+                            </li>
+                            <li class="contact-meta-item">
+                                <span class="contact-meta-icon" aria-hidden="true">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                </span>
+                                <span id="contact-location">Majalengka, West Java</span>
+                            </li>
+                        </ul>
+
+                        <div class="contact-socials-wrap">
+                            <span class="socials-label">Find me on</span>
+                            <div class="social-row" id="contact-socials" aria-label="Social media links"></div>
                         </div>
                     </div>
-                    <div class="contact-form slide-in-right">
-   <div class="contact-form slide-in-right">
-    <form id="contactForm" action= https://formspree.io/f/mzzjgapd method="POST">
-        <div class="form-group">
-            <input type="text" name="name" id="name" placeholder="Your Name" required>
-        </div>
-        <div class="form-group">
-            <input type="email" name="_replyto" id="email" placeholder="Your Email" required>
-        </div>
-        <div class="form-group">
-            <textarea name="message" id="message" placeholder="Your Message" rows="5" required></textarea>
-        </div>
 
-        <!-- Tombol Kirim -->
-        <div style="display: flex; gap: 10px;">
-            <button type="submit" class="glow-genz-button">Send via Email</button>
-        </div>
-        
-    </form>
-</div>
+                    <div id="send-message" class="contact-card contact-form-card reveal">
+                        <h3 class="contact-card-title">Send a Message</h3>
+                        <form id="contactForm" action="https://formspree.io/f/mzzjgapd" method="POST" class="contact-form">
+                            <div class="form-field">
+                                <label for="name">Your Name</label>
+                                <input type="text" name="name" id="name" placeholder="Jane Doe" autocomplete="name" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="email">Your Email</label>
+                                <input type="email" name="_replyto" id="email" placeholder="jane@example.com" autocomplete="email" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="message">Message</label>
+                                <textarea name="message" id="message" placeholder="Tell me about your project or idea..." rows="4" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">
+                                <span>Send Message</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <script src="script.js"></script>
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <a href="#home" class="brand-logo footer-brand">
+                Riki<span class="brand-accent"> Teguh Maulana</span>
+            </a>
+
+            <nav aria-label="Footer navigation">
+                <ul class="footer-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#projects">Projects</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+
+            <p class="footer-copy">&copy; 2026 Riki Teguh Maulana. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="data.js?v=3"></script>
+    <script src="script.js?v=7"></script>
 </body>
 </html>
-       
