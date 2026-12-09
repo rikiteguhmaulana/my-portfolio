@@ -44,7 +44,7 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -445,9 +445,49 @@
         </div>
     </footer>
 
+    <!-- PROJECT DETAIL MODAL -->
+    <div
+        id="project-detail-modal"
+        class="project-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-modal-title"
+        hidden
+    >
+        <div class="project-modal-backdrop" data-close-project-modal="true"></div>
+        <div class="project-modal-dialog" role="document">
+            <button
+                type="button"
+                id="project-modal-close"
+                class="project-modal-close"
+                aria-label="Close project details"
+            >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+
+            <div class="project-modal-media" id="project-modal-media"></div>
+
+            <div class="project-modal-body">
+                <span class="project-modal-category" id="project-modal-category"></span>
+                <h3 class="project-modal-title" id="project-modal-title"></h3>
+                <p class="project-modal-desc" id="project-modal-desc"></p>
+
+                <div class="project-modal-tech-wrap">
+                    <span class="project-modal-label">Tech Stack</span>
+                    <div class="project-modal-tech" id="project-modal-tech"></div>
+                </div>
+
+                <div class="project-modal-actions" id="project-modal-actions"></div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="data.js?v=3"></script>
-    <script src="script.js?v=7"></script>
+    <script src="script.js?v=8"></script>
 </body>
 </html>

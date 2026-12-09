@@ -1221,6 +1221,7 @@ textarea {
 }
 
 .project-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -1229,13 +1230,40 @@ textarea {
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-card);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform;
+  transition:
+    transform 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 360ms ease;
 }
 
-.project-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--accent-border);
-  box-shadow: var(--shadow-card), var(--shadow-glow);
+.project-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  box-shadow:
+    inset 0 0 0 1px rgba(244, 63, 94, 0.55),
+    inset 0 18px 42px -18px rgba(244, 63, 94, 0.22);
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-card:hover,
+.project-card:focus-visible {
+  transform: translate3d(0, -6px, 0);
+  border-color: var(--accent);
+}
+
+.project-card:hover::after,
+.project-card:focus-visible::after {
+  opacity: 1;
 }
 
 .project-thumb {
@@ -1247,16 +1275,26 @@ textarea {
   border-bottom: 1px solid var(--border);
 }
 
-.project-thumb img {
+.project-thumb img,
+.project-thumb .mockup-thumb {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  transition: transform 0.4s ease;
+  transform: translate3d(0, 0, 0) scale(1);
+  backface-visibility: hidden;
+  will-change: transform;
+  transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.project-card:hover .project-thumb img {
-  transform: scale(1.04);
+.project-thumb img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.project-card:hover .project-thumb img,
+.project-card:focus-visible .project-thumb img,
+.project-card:hover .project-thumb .mockup-thumb,
+.project-card:focus-visible .project-thumb .mockup-thumb {
+  transform: translate3d(0, 0, 0) scale(1.055);
 }
 
 .project-category-badge {
@@ -1272,6 +1310,216 @@ textarea {
   border: 1px solid var(--overlay-badge-border);
   font-size: 0.6875rem;
   font-weight: 600;
+}
+
+.project-detail-cue {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 2;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(11, 13, 18, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #f5f7fb;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  will-change: opacity, transform;
+  pointer-events: none;
+  transition:
+    opacity 380ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-card:hover .project-detail-cue,
+.project-card:focus-visible .project-detail-cue {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
+   Project Detail Modal
+   ========================================================================== */
+body.modal-open {
+  overflow: hidden;
+}
+
+.project-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.project-modal[hidden] {
+  display: none;
+}
+
+.project-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 7, 12, 0.78);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  opacity: 0;
+  transition:
+    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    backdrop-filter 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-modal.is-open .project-modal-backdrop {
+  opacity: 1;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.project-modal-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 720px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(244, 63, 94, 0.16);
+  opacity: 0;
+  transform: scale(0.95) translateY(10px);
+  transition:
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-modal.is-open .project-modal-dialog {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.project-modal-close {
+  position: sticky;
+  top: var(--space-3);
+  float: right;
+  margin: var(--space-3) var(--space-3) -48px 0;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  background: rgba(11, 13, 18, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f5f7fb;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+
+.project-modal-close:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.06);
+}
+
+.project-modal-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.project-modal-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.project-modal-body {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.project-modal-category {
+  align-self: flex-start;
+  padding: 4px var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-text);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.project-modal-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.375rem, 2.5vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.project-modal-desc {
+  color: var(--text-muted);
+  font-size: var(--text-base);
+  line-height: 1.75;
+}
+
+.project-modal-tech-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.project-modal-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-subtle);
+}
+
+.project-modal-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.project-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 480px) {
+  .project-modal {
+    padding: var(--space-3);
+  }
+
+  .project-modal-body {
+    padding: var(--space-5);
+  }
+
+  .project-modal-actions {
+    flex-direction: column;
+  }
+
+  .project-modal-actions .btn {
+    width: 100%;
+  }
 }
 
 /* Clean Placeholder Mockups for Projects without Screenshots */

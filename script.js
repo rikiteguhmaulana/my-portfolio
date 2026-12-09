@@ -173,14 +173,148 @@
     `;
   }
 
-  function renderProjectButton(label, url, variantClass, isExternal) {
+  function renderProjectButton(label, url, variantClass, isExternal, extraClass) {
+    const sizeCls = extraClass != null ? extraClass : "btn-sm";
     if (!url) {
-      return `<span class="btn btn-sm ${variantClass}" aria-disabled="true" title="Link coming soon">${escapeHtml(label)} (Soon)</span>`;
+      return `<span class="btn ${sizeCls} ${variantClass}" aria-disabled="true" title="Link coming soon">${escapeHtml(label)} (Soon)</span>`;
     }
     const externalAttrs = isExternal
       ? ' target="_blank" rel="noopener noreferrer"'
       : "";
-    return `<a href="${escapeHtml(url)}"${externalAttrs} class="btn btn-sm ${variantClass}">${escapeHtml(label)}</a>`;
+    return `<a href="${escapeHtml(url)}"${externalAttrs} class="btn ${sizeCls} ${variantClass}">${escapeHtml(label)}</a>`;
+  }
+
+  let currentProjectsList = [];
+  let activeProjectCategory = "All";
+  let projectModalLastTrigger = null;
+  let projectModalCloseTimer = null;
+  let projectInteractionsBound = false;
+
+  function openProjectModal(project, triggerEl) {
+    const modal = document.getElementById("project-detail-modal");
+    if (!modal || !project) return;
+
+    window.clearTimeout(projectModalCloseTimer);
+    projectModalLastTrigger = triggerEl || document.activeElement;
+
+    const mediaEl = document.getElementById("project-modal-media");
+    const catEl = document.getElementById("project-modal-category");
+    const titleEl = document.getElementById("project-modal-title");
+    const descEl = document.getElementById("project-modal-desc");
+    const techEl = document.getElementById("project-modal-tech");
+    const actionsEl = document.getElementById("project-modal-actions");
+
+    if (mediaEl) mediaEl.innerHTML = renderProjectThumbnail(project);
+    if (catEl) catEl.textContent = project.category || "Project";
+    if (titleEl) titleEl.textContent = project.title || "";
+    if (descEl) descEl.textContent = project.description || "";
+    if (techEl) {
+      techEl.innerHTML = (Array.isArray(project.tech) ? project.tech : [])
+        .map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`)
+        .join("");
+    }
+    if (actionsEl) {
+      const isLiveExternal =
+        Boolean(project.liveUrl) && !project.liveUrl.startsWith("#");
+      actionsEl.innerHTML = `
+        ${renderProjectButton("Live Demo", project.liveUrl, "btn-primary", isLiveExternal, "")}
+        ${renderProjectButton("GitHub", project.githubUrl, "btn-secondary", true, "")}
+      `;
+    }
+
+    document.body.classList.add("modal-open");
+    modal.removeAttribute("hidden");
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        modal.classList.add("is-open");
+      });
+    });
+
+    const closeBtn = document.getElementById("project-modal-close");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeProjectModal() {
+    const modal = document.getElementById("project-detail-modal");
+    if (!modal || modal.hidden) return;
+
+    modal.classList.remove("is-open");
+    document.body.classList.remove("modal-open");
+
+    window.clearTimeout(projectModalCloseTimer);
+    projectModalCloseTimer = window.setTimeout(() => {
+      modal.setAttribute("hidden", "");
+      if (
+        projectModalLastTrigger &&
+        typeof projectModalLastTrigger.focus === "function"
+      ) {
+        projectModalLastTrigger.focus();
+      }
+      projectModalLastTrigger = null;
+    }, 300);
+  }
+
+  function bindProjectInteractions() {
+    if (projectInteractionsBound) return;
+    projectInteractionsBound = true;
+
+    const grid = document.getElementById("projects-grid");
+    const modal = document.getElementById("project-detail-modal");
+    const closeBtn = document.getElementById("project-modal-close");
+
+    if (grid) {
+      grid.addEventListener("click", (event) => {
+        const actionEl = event.target.closest(".project-links a, .project-links span");
+        if (actionEl) {
+          event.stopPropagation();
+          return;
+        }
+        const card = event.target.closest(".project-card");
+        if (!card) return;
+        const pid = card.getAttribute("data-project-id");
+        const project = currentProjectsList.find((p) => String(p.id) === String(pid));
+        if (project) openProjectModal(project, card);
+      });
+
+      grid.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        if (event.target.closest(".project-links")) return;
+        const card = event.target.closest(".project-card");
+        if (!card) return;
+        event.preventDefault();
+        const pid = card.getAttribute("data-project-id");
+        const project = currentProjectsList.find((p) => String(p.id) === String(pid));
+        if (project) openProjectModal(project, card);
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeProjectModal);
+    }
+
+    if (modal) {
+      modal.addEventListener("click", (event) => {
+        if (event.target.hasAttribute("data-close-project-modal")) {
+          closeProjectModal();
+        }
+      });
+
+      const actionsEl = document.getElementById("project-modal-actions");
+      if (actionsEl) {
+        actionsEl.addEventListener("click", (event) => {
+          const anchor = event.target.closest("a");
+          if (anchor && (anchor.getAttribute("href") || "").startsWith("#")) {
+            closeProjectModal();
+          }
+        });
+      }
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeProjectModal();
+      }
+    });
   }
 
   function renderProjects(projects, activeCategory) {
@@ -193,14 +327,23 @@
         : projects.filter((p) => p.category === activeCategory);
 
     grid.innerHTML = filtered
-      .map((project) => {
+      .map((project, idx) => {
+        const projectId = project.id != null ? project.id : `proj-${idx}`;
         const isLiveExternal =
           Boolean(project.liveUrl) && !project.liveUrl.startsWith("#");
         return `
-          <article class="project-card">
+          <article
+            class="project-card"
+            data-project-id="${escapeHtml(projectId)}"
+            tabindex="0"
+            role="button"
+            aria-haspopup="dialog"
+            aria-label="View details for ${escapeHtml(project.title)}"
+          >
             <div class="project-thumb">
               <span class="project-category-badge">${escapeHtml(project.category)}</span>
               ${renderProjectThumbnail(project)}
+              <span class="project-detail-cue" aria-hidden="true">Lihat Detail &nearr;</span>
             </div>
             <div class="project-body">
               <h3 class="project-title">${escapeHtml(project.title)}</h3>
@@ -227,27 +370,38 @@
     const filterContainer = document.getElementById("project-filters");
     if (!filterContainer || !Array.isArray(categories)) return;
 
-    let activeCategory = "All";
+    currentProjectsList = Array.isArray(projects)
+      ? projects.map((p, idx) =>
+          p.id != null ? p : Object.assign({ id: `proj-${idx}` }, p)
+        )
+      : [];
+    if (!categories.includes(activeProjectCategory)) {
+      activeProjectCategory = "All";
+    }
 
     function renderFilterButtons() {
       filterContainer.innerHTML = categories
         .map((cat) => {
-          const isActive = cat === activeCategory;
+          const isActive = cat === activeProjectCategory;
           return `<button type="button" class="filter-btn${isActive ? " active" : ""}" data-category="${escapeHtml(cat)}" aria-pressed="${isActive}">${escapeHtml(cat)}</button>`;
         })
         .join("");
     }
 
     renderFilterButtons();
-    renderProjects(projects, activeCategory);
+    renderProjects(currentProjectsList, activeProjectCategory);
+    bindProjectInteractions();
 
-    filterContainer.addEventListener("click", (event) => {
-      const btn = event.target.closest(".filter-btn");
-      if (!btn) return;
-      activeCategory = btn.getAttribute("data-category") || "All";
-      renderFilterButtons();
-      renderProjects(projects, activeCategory);
-    });
+    if (!filterContainer.dataset.bound) {
+      filterContainer.dataset.bound = "true";
+      filterContainer.addEventListener("click", (event) => {
+        const btn = event.target.closest(".filter-btn");
+        if (!btn) return;
+        activeProjectCategory = btn.getAttribute("data-category") || "All";
+        renderFilterButtons();
+        renderProjects(currentProjectsList, activeProjectCategory);
+      });
+    }
   }
 
   function initThemeToggle() {
