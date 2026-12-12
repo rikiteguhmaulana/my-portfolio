@@ -2,6 +2,7 @@
   "use strict";
 
   const THEME_STORAGE_KEY = "riki-dev-theme";
+  const SITE_CONTENT_CACHE_KEY = "riki-portfolio-site-content";
 
   const SOCIAL_ICONS = {
     github:
@@ -189,6 +190,135 @@
   let projectModalLastTrigger = null;
   let projectModalCloseTimer = null;
   let projectInteractionsBound = false;
+  let lenisInstance = null;
+  let projectsGridInViewCleanup = null;
+
+  function hasMotionLib() {
+    return Boolean(
+      window.Motion &&
+        typeof window.Motion.animate === "function" &&
+        typeof window.Motion.inView === "function" &&
+        typeof window.Motion.stagger === "function"
+    );
+  }
+
+  function bindMotionCardHover(card, isProjectCard) {
+    if (!hasMotionLib() || !card || card.dataset.motionHoverBound === "true") {
+      return;
+    }
+    card.dataset.motionHoverBound = "true";
+    const { animate } = window.Motion;
+
+    const thumbMedia = isProjectCard
+      ? card.querySelector(".project-thumb img, .project-thumb .mockup-thumb")
+      : null;
+    const detailCue = isProjectCard
+      ? card.querySelector(".project-detail-cue")
+      : null;
+
+    function onEnter() {
+      animate(
+        card,
+        isProjectCard ? { y: -8, scale: 1.012 } : { y: -5, scale: 1.006 },
+        { type: "spring", stiffness: 380, damping: 25, mass: 0.7 }
+      );
+      if (thumbMedia) {
+        animate(
+          thumbMedia,
+          { scale: 1.065 },
+          { type: "spring", stiffness: 300, damping: 26 }
+        );
+      }
+      if (detailCue) {
+        animate(
+          detailCue,
+          { opacity: 1, y: 0 },
+          { type: "spring", stiffness: 420, damping: 28 }
+        );
+      }
+    }
+
+    function onLeave() {
+      animate(
+        card,
+        { y: 0, scale: 1 },
+        { type: "spring", stiffness: 340, damping: 26 }
+      );
+      if (thumbMedia) {
+        animate(
+          thumbMedia,
+          { scale: 1 },
+          { type: "spring", stiffness: 300, damping: 26 }
+        );
+      }
+      if (detailCue) {
+        animate(
+          detailCue,
+          { opacity: 0, y: 8 },
+          { duration: 0.22, ease: "easeOut" }
+        );
+      }
+    }
+
+    card.addEventListener("pointerenter", onEnter);
+    card.addEventListener("pointerleave", onLeave);
+    card.addEventListener("focusin", onEnter);
+    card.addEventListener("focusout", (event) => {
+      if (!card.contains(event.relatedTarget)) {
+        onLeave();
+      }
+    });
+  }
+
+  function animateProjectCardsWithMotion(immediate) {
+    const grid = document.getElementById("projects-grid");
+    if (!grid || !hasMotionLib()) return;
+
+    const cards = Array.from(grid.querySelectorAll(".project-card"));
+    if (!cards.length) return;
+
+    const { animate, inView, stagger } = window.Motion;
+
+    cards.forEach((card) => {
+      bindMotionCardHover(card, true);
+      card.style.opacity = "0";
+      card.style.transform = "translateY(32px) scale(0.96)";
+    });
+
+    if (typeof projectsGridInViewCleanup === "function") {
+      projectsGridInViewCleanup();
+      projectsGridInViewCleanup = null;
+    }
+
+    const runEntrance = () => {
+      animate(
+        cards,
+        { opacity: [0, 1], y: [32, 0], scale: [0.96, 1] },
+        {
+          delay: stagger(0.08),
+          type: "spring",
+          stiffness: 270,
+          damping: 24,
+          mass: 0.8,
+        }
+      );
+    };
+
+    const rect = grid.getBoundingClientRect();
+    const alreadyVisible = rect.top < window.innerHeight * 0.92 && rect.bottom > 0;
+
+    if (immediate || alreadyVisible) {
+      runEntrance();
+    } else {
+      projectsGridInViewCleanup = inView(
+        grid,
+        () => {
+          runEntrance();
+        },
+        { amount: 0.12 }
+      );
+    }
+  }
 
   function openProjectModal(project, triggerEl) {
     const modal = document.getElementById("project-detail-modal");
@@ -223,6 +353,7 @@
     }
 
     document.body.classList.add("modal-open");
+    if (lenisInstance) lenisInstance.stop();
     modal.removeAttribute("hidden");
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
@@ -240,6 +371,7 @@
 
     modal.classList.remove("is-open");
     document.body.classList.remove("modal-open");
+    if (lenisInstance) lenisInstance.start();
 
     window.clearTimeout(projectModalCloseTimer);
     projectModalCloseTimer = window.setTimeout(() => {
@@ -317,7 +449,7 @@
     });
   }
 
-  function renderProjects(projects, activeCategory) {
+  function renderProjects(projects, activeCategory, isFilterSwitch) {
     const grid = document.getElementById("projects-grid");
     if (!grid || !Array.isArray(projects)) return;
 
@@ -364,6 +496,11 @@
         `;
       })
       .join("");
+
+    animateProjectCardsWithMotion(Boolean(isFilterSwitch));
+    if (window.ScrollTrigger && typeof window.ScrollTrigger.refresh === "function") {
+      window.ScrollTrigger.refresh();
+    }
   }
 
   function initProjectFilters(categories, projects) {
@@ -389,7 +526,7 @@
     }
 
     renderFilterButtons();
-    renderProjects(currentProjectsList, activeProjectCategory);
+    renderProjects(currentProjectsList, activeProjectCategory, false);
     bindProjectInteractions();
 
     if (!filterContainer.dataset.bound) {
@@ -399,7 +536,7 @@
         if (!btn) return;
         activeProjectCategory = btn.getAttribute("data-category") || "All";
         renderFilterButtons();
-        renderProjects(currentProjectsList, activeProjectCategory);
+        renderProjects(currentProjectsList, activeProjectCategory, true);
       });
     }
   }
@@ -604,16 +741,192 @@
     typingTimerId = window.setTimeout(tick, 260);
   }
 
+  function initLenisSmoothScroll() {
+    if (typeof window.Lenis !== "function") return;
+
+    lenisInstance = new window.Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.5,
+    });
+
+    if (window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      lenisInstance.on("scroll", window.ScrollTrigger.update);
+      window.gsap.ticker.add((time) => {
+        lenisInstance.raf(time * 1000);
+      });
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      const raf = (time) => {
+        lenisInstance.raf(time);
+        window.requestAnimationFrame(raf);
+      };
+      window.requestAnimationFrame(raf);
+    }
+
+    document.addEventListener("click", (event) => {
+      const anchor = event.target.closest('a[href^="#"]');
+      if (!anchor || !lenisInstance) return;
+      const hash = anchor.getAttribute("href");
+      if (!hash || hash === "#") return;
+      const target = document.querySelector(hash);
+      if (!target) return;
+      event.preventDefault();
+      lenisInstance.scrollTo(target, { offset: -84, duration: 1.15 });
+    });
+  }
+
+  function animateHeadingWords(el, newRawText) {
+    if (!el || !window.gsap || !window.ScrollTrigger) return;
+
+    window.gsap.registerPlugin(window.ScrollTrigger);
+
+    if (el._wordTrigger) {
+      el._wordTrigger.kill();
+      el._wordTrigger = null;
+    }
+
+    const text = (
+      newRawText != null
+        ? String(newRawText)
+        : el.dataset.rawHeading || el.textContent || ""
+    )
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!text) return;
+    el.dataset.rawHeading = text;
+    el.setAttribute("aria-label", text);
+
+    const words = text.split(" ");
+    el.innerHTML = words
+      .map(
+        (word) =>
+          `<span class="gsap-word-mask" aria-hidden="true"><span class="gsap-word">${escapeHtml(word)}</span></span>`
+      )
+      .join(" ");
+
+    const wordNodes = el.querySelectorAll(".gsap-word");
+    const tween = window.gsap.fromTo(
+      wordNodes,
+      { yPercent: 115, opacity: 0 },
+      {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.72,
+        ease: "power3.out",
+        stagger: 0.055,
+        scrollTrigger: {
+          trigger: el,
+          start: "top 88%",
+          toggleActions: "play none none reverse",
+        },
+      }
+    );
+
+    el._wordTrigger = tween.scrollTrigger;
+  }
+
+  function initGsapWordHeadings() {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    window.gsap.registerPlugin(window.ScrollTrigger);
+
+    document
+      .querySelectorAll(".section-header.reveal, .section-header-row.reveal")
+      .forEach((headerEl) => {
+        headerEl.classList.add("is-visible");
+      });
+
+    document.querySelectorAll(".section-title").forEach((heading) => {
+      animateHeadingWords(heading);
+    });
+  }
+
+  function initMotionCards() {
+    if (!hasMotionLib()) return;
+    document.documentElement.classList.add("motion-ready");
+
+    const { animate, inView, stagger } = window.Motion;
+
+    const heroPanel = document.querySelector(".hero-stack-panel");
+    if (heroPanel) {
+      bindMotionCardHover(heroPanel, false);
+      animate(
+        heroPanel,
+        { opacity: [0, 1], y: [24, 0], scale: [0.97, 1] },
+        { type: "spring", stiffness: 260, damping: 24, delay: 0.12 }
+      );
+    }
+
+    const setupCardGroupEntrance = (containerSelector, cardSelector) => {
+      const container = document.querySelector(containerSelector);
+      if (!container) return;
+      const cards = Array.from(container.querySelectorAll(cardSelector));
+      if (!cards.length) return;
+
+      cards.forEach((card) => {
+        card.classList.remove("reveal");
+        bindMotionCardHover(card, false);
+        card.style.opacity = "0";
+        card.style.transform = "translateY(32px) scale(0.97)";
+      });
+
+      inView(
+        container,
+        () => {
+          animate(
+            cards,
+            { opacity: [0, 1], y: [32, 0], scale: [0.97, 1] },
+            {
+              delay: stagger(0.09),
+              type: "spring",
+              stiffness: 260,
+              damping: 24,
+              mass: 0.8,
+            }
+          );
+        },
+        { amount: 0.14 }
+      );
+    };
+
+    setupCardGroupEntrance(".bento-grid", ".bento-card");
+    setupCardGroupEntrance(".contact-grid", ".contact-card");
+    animateProjectCardsWithMotion(false);
+  }
+
   function initScrollReveal() {
     const items = document.querySelectorAll(".reveal");
     if (items.length === 0) return;
 
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const motionActive = hasMotionLib();
+    const gsapActive = Boolean(window.gsap && window.ScrollTrigger);
 
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
-      items.forEach((el) => el.classList.add("is-visible"));
+    const targets = Array.from(items).filter((el) => {
+      if (
+        motionActive &&
+        (el.classList.contains("bento-card") ||
+          el.classList.contains("contact-card"))
+      ) {
+        return false;
+      }
+      if (
+        gsapActive &&
+        (el.classList.contains("section-header") ||
+          el.classList.contains("section-header-row"))
+      ) {
+        el.classList.add("is-visible");
+        return false;
+      }
+      return true;
+    });
+
+    if (!targets.length) return;
+
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((el) => el.classList.add("is-visible"));
       return;
     }
 
@@ -632,7 +945,7 @@
       }
     );
 
-    items.forEach((el) => observer.observe(el));
+    targets.forEach((el) => observer.observe(el));
   }
 
   function setText(id, value) {
@@ -644,9 +957,31 @@
   function applySiteContent(content) {
     if (!content) return;
 
-    setText("hero-greeting-text", content.hero_greeting);
+    if ("hero_greeting" in content) {
+      const eyebrowEl = document.getElementById("hero-eyebrow");
+      const greetingEl = document.getElementById("hero-greeting-text");
+      const greetingText = String(content.hero_greeting || "").trim();
+      if (greetingEl) greetingEl.textContent = greetingText;
+      if (eyebrowEl) {
+        if (greetingText) {
+          eyebrowEl.removeAttribute("hidden");
+        } else {
+          eyebrowEl.setAttribute("hidden", "");
+        }
+      }
+    }
     setText("hero-tagline", content.hero_tagline);
-    setText("about-heading", content.about_heading);
+    if (content.about_heading) {
+      const aboutHeadingEl = document.getElementById("about-heading");
+      if (aboutHeadingEl) {
+        if (window.gsap && window.ScrollTrigger) {
+          animateHeadingWords(aboutHeadingEl, content.about_heading);
+          window.ScrollTrigger.refresh();
+        } else {
+          aboutHeadingEl.textContent = content.about_heading;
+        }
+      }
+    }
     setText("about-bio-1", content.about_bio_1);
     setText("about-bio-2", content.about_bio_2);
     setText("about-profile-name", content.profile_name);
@@ -734,6 +1069,14 @@
 
       if (!contentErr && contentRow) {
         applySiteContent(contentRow);
+        try {
+          localStorage.setItem(
+            SITE_CONTENT_CACHE_KEY,
+            JSON.stringify(contentRow)
+          );
+        } catch (e) {
+          // Ignore storage quota errors
+        }
       }
 
       if (!projErr && Array.isArray(projectRows) && projectRows.length > 0) {
@@ -759,18 +1102,36 @@
     }
   }
 
+  function applyCachedSiteContent() {
+    try {
+      const raw = localStorage.getItem(SITE_CONTENT_CACHE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        applySiteContent(parsed);
+      }
+    } catch (e) {
+      // Ignore invalid cache
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     const data = window.PORTFOLIO_DATA || {};
+
+    applyCachedSiteContent();
+    initLenisSmoothScroll();
 
     renderSocialLinks("hero-socials", data.socials);
     renderSocialLinks("contact-socials", data.socials);
     renderHeroStack(data.heroStack);
     renderSkillGroups(data.skillGroups);
-    initProjectFilters(data.projectCategories, data.projects);
 
     initThemeToggle();
     initNavigation();
     initTypingEffect(data.profile && data.profile.typingPhrases);
+    initGsapWordHeadings();
+    initMotionCards();
+    initProjectFilters(data.projectCategories, data.projects);
     initScrollReveal();
     hydrateFromSupabase();
   });

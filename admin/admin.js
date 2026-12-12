@@ -2,6 +2,7 @@
   "use strict";
 
   const THEME_STORAGE_KEY = "riki-dev-theme";
+  const SITE_CONTENT_CACHE_KEY = "riki-portfolio-site-content";
   const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
   const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -134,7 +135,7 @@
     const d = window.PORTFOLIO_DATA || {};
     const p = d.profile || {};
     return {
-      hero_greeting: `Hello, I'm ${p.name || "Riki Teguh Maulana"}`,
+      hero_greeting: "",
       hero_tagline:
         p.tagline ||
         "Transforming concepts into interactive realities, one project at a time",
@@ -494,6 +495,14 @@
             .upsert(payload, { onConflict: "id" });
           if (error) throw error;
           state.siteContent = Object.assign({}, state.siteContent, payload);
+          try {
+            localStorage.setItem(
+              SITE_CONTENT_CACHE_KEY,
+              JSON.stringify(state.siteContent)
+            );
+          } catch (errCache) {
+            // Ignore storage errors
+          }
           showToast("All descriptions saved to Supabase.", "success");
         } catch (err) {
           showToast(`Error saving content: ${err.message}`, "error");

@@ -151,6 +151,23 @@ html {
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
 }
@@ -537,6 +554,10 @@ textarea {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-5);
+}
+
+.hero-eyebrow[hidden] {
+  display: none;
 }
 
 .hero-eyebrow {
@@ -930,9 +951,22 @@ textarea {
   font-family: var(--font-heading);
   font-size: var(--text-3xl);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.22;
   letter-spacing: -0.02em;
   color: var(--text);
+}
+
+.gsap-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.gsap-word {
+  display: inline-block;
+  will-change: transform, opacity;
 }
 
 /* ==========================================================================
@@ -1898,29 +1932,33 @@ body.modal-open {
   transform: translateY(0);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+/* When Motion JS drives card entrance & hover springs, prevent CSS transform transition conflicts */
+html.motion-ready .project-card,
+html.motion-ready .bento-card,
+html.motion-ready .bento-card.reveal,
+html.motion-ready .contact-card,
+html.motion-ready .contact-card.reveal,
+html.motion-ready .hero-stack-panel {
+  transition:
+    border-color 320ms ease,
+    background-color 320ms ease,
+    box-shadow 320ms ease !important;
+}
 
+html.motion-ready .project-thumb img,
+html.motion-ready .project-thumb .mockup-thumb {
+  transition: none !important;
+}
+
+html.motion-ready .project-detail-cue {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;
     transform: none;
     transition: none;
-  }
-
-  .btn,
-  .project-card,
-  .project-thumb img,
-  .social-btn,
-  .stack-chip {
-    transition: none;
-  }
-
-  .btn:hover,
-  .project-card:hover,
-  .social-btn:hover {
-    transform: none;
   }
 }
 
