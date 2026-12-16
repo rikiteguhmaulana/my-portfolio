@@ -1115,10 +1115,186 @@
     }
   }
 
+  function initInteractiveStardust() {
+    const canvas = document.getElementById("stardust-canvas");
+    if (!canvas || typeof canvas.getContext !== "function") return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let particles = [];
+    let rafId = null;
+
+    const pointer = {
+      x: -9999,
+      y: -9999,
+      active: false,
+      radius: 135,
+    };
+
+    function createParticle() {
+      const tintRoll = Math.random();
+      let tint = "neutral";
+      if (tintRoll > 0.92) tint = "rose";
+      else if (tintRoll > 0.85) tint = "cyan";
+
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.42,
+        vy: (Math.random() - 0.5) * 0.42 - 0.08,
+        pushX: 0,
+        pushY: 0,
+        radius: 0.7 + Math.random() * 1.25,
+        alpha: 0.28 + Math.random() * 0.58,
+        phase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.015 + Math.random() * 0.025,
+        tint,
+      };
+    }
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const targetCount = Math.min(
+        165,
+        Math.max(65, Math.floor((width * height) / 11000))
+      );
+
+      if (particles.length < targetCount) {
+        while (particles.length < targetCount) {
+          particles.push(createParticle());
+        }
+      } else if (particles.length > targetCount) {
+        particles.length = targetCount;
+      }
+    }
+
+    function step() {
+      ctx.clearRect(0, 0, width, height);
+
+      const isLight =
+        document.documentElement.getAttribute("data-theme") === "light";
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        p.phase += p.twinkleSpeed;
+        const twinkle = 0.72 + 0.28 * Math.sin(p.phase);
+
+        if (pointer.active) {
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const distSq = dx * dx + dy * dy;
+          const maxR = pointer.radius;
+
+          if (distSq > 0.01 && distSq < maxR * maxR) {
+            const dist = Math.sqrt(distSq);
+            const force = (1 - dist / maxR) * 2.6;
+            p.pushX += (dx / dist) * force;
+            p.pushY += (dy / dist) * force;
+          }
+        }
+
+        p.x += p.vx + p.pushX;
+        p.y += p.vy + p.pushY;
+
+        p.pushX *= 0.88;
+        p.pushY *= 0.88;
+
+        if (p.x < -12) p.x = width + 12;
+        else if (p.x > width + 12) p.x = -12;
+        if (p.y < -12) p.y = height + 12;
+        else if (p.y > height + 12) p.y = -12;
+
+        const drawAlpha = isLight
+          ? p.alpha * 0.42 * twinkle
+          : p.alpha * twinkle;
+
+        if (p.tint === "rose") {
+          ctx.fillStyle = `rgba(251, 113, 133, ${drawAlpha.toFixed(3)})`;
+        } else if (p.tint === "cyan") {
+          ctx.fillStyle = isLight
+            ? `rgba(14, 165, 233, ${drawAlpha.toFixed(3)})`
+            : `rgba(56, 189, 248, ${drawAlpha.toFixed(3)})`;
+        } else {
+          ctx.fillStyle = isLight
+            ? `rgba(13, 17, 23, ${drawAlpha.toFixed(3)})`
+            : `rgba(255, 255, 255, ${drawAlpha.toFixed(3)})`;
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      rafId = window.requestAnimationFrame(step);
+    }
+
+    function startLoop() {
+      if (rafId === null && !document.hidden) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+    }, { passive: true });
+
+    window.addEventListener("pointerleave", () => {
+      pointer.active = false;
+    });
+
+    window.addEventListener("blur", () => {
+      pointer.active = false;
+    });
+
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches[0]) {
+        pointer.x = e.touches[0].clientX;
+        pointer.y = e.touches[0].clientY;
+        pointer.active = true;
+      }
+    }, { passive: true });
+
+    window.addEventListener("touchend", () => {
+      pointer.active = false;
+    }, { passive: true });
+
+    window.addEventListener("resize", resize, { passive: true });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    });
+
+    resize();
+    startLoop();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     const data = window.PORTFOLIO_DATA || {};
 
     applyCachedSiteContent();
+    initInteractiveStardust();
     initLenisSmoothScroll();
 
     renderSocialLinks("hero-socials", data.socials);
