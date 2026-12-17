@@ -97,7 +97,7 @@ window.JobForm = (function () {
         payStatusSelect.value = job.payment_status || "Belum Bayar";
         projStatusSelect.value = job.project_status || "Pending";
       } else {
-        modalTitle.textContent = "Tambah Project Joki";
+        modalTitle.textContent = "Tambah Project";
         form.reset();
         idInput.value = "";
         priceInput.value = "0";
