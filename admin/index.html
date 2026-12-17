@@ -28,16 +28,33 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="/style.css?v=4">
-    <link rel="stylesheet" href="/admin/admin.css?v=1">
+    <link rel="stylesheet" href="/style.css?v=12">
+    <link rel="stylesheet" href="/admin/admin.css?v=4">
 </head>
 <body class="admin-body">
     <header class="site-header scrolled">
         <div class="container nav-inner">
-            <a href="/" class="brand-logo" aria-label="Riki Teguh Maulana Portfolio Home">
-                Riki<span class="brand-accent"> Teguh Maulana</span>
-                <span class="admin-header-badge">Admin</span>
-            </a>
+            <div class="admin-header-left">
+                <button
+                    type="button"
+                    id="mobile-sidebar-toggle"
+                    class="icon-btn admin-mobile-sidebar-btn"
+                    aria-label="Open sidebar menu"
+                    aria-expanded="false"
+                    aria-controls="admin-sidebar"
+                    hidden
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <a href="/" class="brand-logo" aria-label="Riki Teguh Maulana Portfolio Home">
+                    Riki<span class="brand-accent"> Teguh Maulana</span>
+                    <span class="admin-header-badge">Admin</span>
+                </a>
+            </div>
 
             <div class="nav-actions admin-nav-actions">
                 <a href="/" class="btn btn-secondary btn-sm">
@@ -114,24 +131,70 @@
 
             <!-- DASHBOARD VIEW -->
             <section id="admin-dashboard-view" class="admin-dashboard" hidden>
-                <div class="admin-dashboard-top">
-                    <div>
-                        <span class="section-kicker">Content Management</span>
-                        <h1 class="section-title">Portfolio Dashboard</h1>
-                    </div>
+                <div id="admin-shell" class="admin-shell">
+                    <div id="admin-sidebar-backdrop" class="admin-sidebar-backdrop" hidden></div>
 
-                    <div class="admin-tabs" role="tablist" aria-label="Admin sections">
-                        <button type="button" class="admin-tab active" role="tab" aria-selected="true" aria-controls="panel-content" data-tab="content">
-                            Descriptions &amp; Content
-                        </button>
-                        <button type="button" class="admin-tab" role="tab" aria-selected="false" aria-controls="panel-about-photo" data-tab="about-photo">
-                            About Photo
-                        </button>
-                        <button type="button" class="admin-tab" role="tab" aria-selected="false" aria-controls="panel-projects" data-tab="projects">
-                            Projects (CRUD)
-                        </button>
-                    </div>
-                </div>
+                    <aside id="admin-sidebar" class="admin-sidebar" aria-label="Admin navigation">
+                        <div class="admin-sidebar-head">
+                            <span class="admin-sidebar-title">Menu Admin</span>
+                            <button
+                                type="button"
+                                id="sidebar-collapse-btn"
+                                class="icon-btn sidebar-collapse-btn"
+                                aria-label="Collapse sidebar"
+                                aria-expanded="true"
+                                title="Collapse sidebar"
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <nav class="admin-sidebar-nav" aria-label="Dashboard sections">
+                            <button type="button" class="sidebar-nav-btn active" data-tab="content" aria-current="page" title="Descriptions & Content">
+                                <svg class="sidebar-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                </svg>
+                                <span class="sidebar-nav-label">Descriptions &amp; Content</span>
+                            </button>
+
+                            <button type="button" class="sidebar-nav-btn" data-tab="about-photo" aria-current="false" title="About Photo">
+                                <svg class="sidebar-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                                <span class="sidebar-nav-label">About Photo</span>
+                            </button>
+
+                            <button type="button" class="sidebar-nav-btn" data-tab="projects" aria-current="false" title="Projects (CRUD)">
+                                <svg class="sidebar-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                                <span class="sidebar-nav-label">Projects (CRUD)</span>
+                            </button>
+
+                            <button type="button" class="sidebar-nav-btn" data-tab="job-tracker" aria-current="false" title="Job Tracker">
+                                <svg class="sidebar-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                                </svg>
+                                <span class="sidebar-nav-label">Job Tracker</span>
+                            </button>
+                        </nav>
+                    </aside>
+
+                    <div class="admin-content-area">
+                        <div class="admin-dashboard-top">
+                            <div>
+                                <span class="section-kicker">Content Management</span>
+                                <h1 class="section-title">Portfolio Dashboard</h1>
+                            </div>
+                        </div>
 
                 <!-- TAB 1: SITE DESCRIPTIONS & CONTENT -->
                 <div id="panel-content" class="admin-panel" role="tabpanel">
@@ -277,6 +340,78 @@
 
                     <div id="admin-projects-list" class="admin-projects-list"></div>
                 </div>
+
+                <!-- TAB 4: JOB TRACKER (ADMIN-ONLY PRIVATE NOTES) -->
+                <div id="panel-job-tracker" class="admin-panel" role="tabpanel" hidden>
+                    <div class="admin-projects-toolbar">
+                        <div>
+                            <h2 class="admin-section-title">Project & Client Management</h2>
+                            <p class="admin-muted admin-small">Dashboard pribadi untuk mengelola proyek, informasi klien, progres pekerjaan, tenggat waktu, serta administrasi pembayaran..</p>
+                        </div>
+                        <button type="button" id="add-job-btn" class="btn btn-primary">
+                            + Tambah Project
+                        </button>
+                    </div>
+
+                    <div class="jt-stats-grid" aria-label="Ringkasan Job Tracker">
+                        <div class="admin-card jt-stat-card">
+                            <span class="jt-stat-label">Total Project</span>
+                            <strong id="jt-stat-total" class="jt-stat-value">0</strong>
+                        </div>
+                        <div class="admin-card jt-stat-card">
+                            <span class="jt-stat-label">Total Pendapatan</span>
+                            <strong id="jt-stat-revenue" class="jt-stat-value jt-stat-value--green">Rp 0</strong>
+                        </div>
+                        <div class="admin-card jt-stat-card">
+                            <span class="jt-stat-label">Total Belum Dibayar</span>
+                            <strong id="jt-stat-unpaid" class="jt-stat-value jt-stat-value--red">Rp 0</strong>
+                        </div>
+                        <div class="admin-card jt-stat-card">
+                            <span class="jt-stat-label">Project Aktif</span>
+                            <strong id="jt-stat-active" class="jt-stat-value jt-stat-value--accent">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="admin-card jt-toolbar">
+                        <div class="form-field jt-search-field">
+                            <label for="jt-search">Cari Project / Klien</label>
+                            <input type="search" id="jt-search" placeholder="Cari nama project atau klien...">
+                        </div>
+                        <div class="form-field">
+                            <label for="jt-filter-project">Status Project</label>
+                            <select id="jt-filter-project">
+                                <option value="ALL">Semua Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Dikerjakan">Dikerjakan</option>
+                                <option value="Revisi">Revisi</option>
+                                <option value="Selesai">Selesai</option>
+                                <option value="Dibatalkan">Dibatalkan</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="jt-filter-payment">Status Pembayaran</label>
+                            <select id="jt-filter-payment">
+                                <option value="ALL">Semua Pembayaran</option>
+                                <option value="Belum Bayar">Belum Bayar</option>
+                                <option value="DP">DP</option>
+                                <option value="Lunas">Lunas</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="jt-sort">Urutkan</label>
+                            <select id="jt-sort">
+                                <option value="deadline_asc">Deadline Terdekat</option>
+                                <option value="deadline_desc">Deadline Terjauh</option>
+                                <option value="newest">Terbaru Ditambahkan</option>
+                                <option value="price_desc">Harga Tertinggi</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="job-tracker-content"></div>
+                </div>
+                    </div><!-- /.admin-content-area -->
+                </div><!-- /.admin-shell -->
             </section>
         </div>
     </main>
@@ -362,11 +497,103 @@
         </div>
     </div>
 
+    <!-- JOB TRACKER ADD / EDIT MODAL -->
+    <div id="job-modal" class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="job-modal-title" hidden>
+        <div class="admin-modal-backdrop" data-close-job-modal="true"></div>
+        <div class="admin-modal-dialog admin-card">
+            <div class="admin-modal-header">
+                <h2 id="job-modal-title" class="admin-section-title">Tambah Project Joki</h2>
+                <button type="button" id="close-job-modal-btn" class="icon-btn" aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="job-form-error" class="admin-alert admin-alert--error" role="alert" hidden></div>
+
+            <form id="job-form" class="admin-form">
+                <input type="hidden" id="job-id">
+
+                <div class="admin-form-grid">
+                    <div class="form-field">
+                        <label for="job-project-name">Nama Project *</label>
+                        <input type="text" id="job-project-name" placeholder="Contoh: Pembuatan Website Toko A" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="job-client-name">Nama Klien *</label>
+                        <input type="text" id="job-client-name" placeholder="Nama klien" required>
+                    </div>
+                    <div class="form-field admin-span-2">
+                        <label for="job-client-contact">Kontak Klien (Opsional: WA / Email)</label>
+                        <input type="text" id="job-client-contact" placeholder="0812... atau email@klien.com">
+                    </div>
+                    <div class="form-field admin-span-2">
+                        <label for="job-description">Deskripsi / Catatan</label>
+                        <textarea id="job-description" rows="3" placeholder="Detail fitur, revisi, atau catatan pengerjaan..."></textarea>
+                    </div>
+                    <div class="form-field">
+                        <label for="job-start-date">Tanggal Mulai</label>
+                        <input type="date" id="job-start-date">
+                    </div>
+                    <div class="form-field">
+                        <label for="job-deadline-project">Deadline Pengerjaan</label>
+                        <input type="date" id="job-deadline-project">
+                    </div>
+                    <div class="form-field">
+                        <label for="job-payment-deadline">Deadline Pembayaran</label>
+                        <input type="date" id="job-payment-deadline">
+                    </div>
+                    <div class="form-field">
+                        <label for="job-price">Total Harga / Fee (Rp)</label>
+                        <input type="text" inputmode="numeric" id="job-price" placeholder="500.000" value="0" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="job-down-payment">Down Payment / DP (Rp)</label>
+                        <input type="text" inputmode="numeric" id="job-down-payment" placeholder="400.000" value="0" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Sisa Pembayaran (Otomatis)</label>
+                        <div id="job-remaining-display" class="jt-remaining-box">Rp 0</div>
+                    </div>
+                    <div class="form-field">
+                        <label for="job-payment-status">Status Pembayaran</label>
+                        <select id="job-payment-status">
+                            <option value="Belum Bayar">Belum Bayar</option>
+                            <option value="DP">DP</option>
+                            <option value="Lunas">Lunas</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="job-project-status">Status Project</label>
+                        <select id="job-project-status">
+                            <option value="Pending">Pending</option>
+                            <option value="Dikerjakan">Dikerjakan</option>
+                            <option value="Revisi">Revisi</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Dibatalkan">Dibatalkan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-form-actions">
+                    <button type="submit" id="save-job-btn" class="btn btn-primary">Simpan Project</button>
+                    <button type="button" id="cancel-job-btn" class="btn btn-secondary">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/supabase-config.js"></script>
     <script src="/data.js?v=2"></script>
-    <script src="/admin/admin.js?v=3"></script>
+    <script src="/admin/components/sidebar.js?v=1"></script>
+    <script src="/admin/components/job-form.js?v=2"></script>
+    <script src="/admin/components/job-table.js?v=3"></script>
+    <script src="/admin/components/job-tracker.js?v=1"></script>
+    <script src="/admin/admin.js?v=4"></script>
 </body>
 </html>

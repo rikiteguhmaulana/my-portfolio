@@ -12,6 +12,8 @@
     siteContent: null,
     projects: [],
     toastTimer: null,
+    sidebar: null,
+    jobTracker: null,
   };
 
   function escapeHtml(str) {
@@ -73,27 +75,16 @@
     });
   }
 
-  function initTabs() {
-    const tabs = document.querySelectorAll(".admin-tab");
-    const panels = document.querySelectorAll(".admin-panel");
-
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const target = tab.getAttribute("data-tab");
-        tabs.forEach((t) => {
-          const active = t === tab;
-          t.classList.toggle("active", active);
-          t.setAttribute("aria-selected", String(active));
-        });
-        panels.forEach((panel) => {
-          if (panel.id === `panel-${target}`) {
-            panel.removeAttribute("hidden");
-          } else {
-            panel.setAttribute("hidden", "");
-          }
-        });
+  function initNavigation() {
+    if (window.AdminSidebar) {
+      state.sidebar = window.AdminSidebar.init();
+    }
+    if (window.JobTracker) {
+      state.jobTracker = window.JobTracker.init({
+        getSupabaseClient: () => state.supabase,
+        showToast,
       });
-    });
+    }
   }
 
   function validateImageFile(file) {
@@ -323,16 +314,29 @@
     const dashboardView = document.getElementById("admin-dashboard-view");
     const userBar = document.getElementById("admin-user-bar");
     const userEmail = document.getElementById("admin-user-email");
+    const mobileSidebarBtn = document.getElementById("mobile-sidebar-toggle");
 
     if (session && session.user) {
+      if (
+        typeof window.isAdminUser === "function" &&
+        !window.isAdminUser(session.user)
+      ) {
+        if (state.supabase) state.supabase.auth.signOut();
+        showToast("403 Forbidden: Akun ini bukan admin.", "error");
+        return;
+      }
+
       loginView.setAttribute("hidden", "");
       dashboardView.removeAttribute("hidden");
       userBar.removeAttribute("hidden");
+      if (mobileSidebarBtn) mobileSidebarBtn.removeAttribute("hidden");
       userEmail.textContent = session.user.email || "Admin";
       loadDashboardData();
+      if (state.jobTracker) state.jobTracker.load();
     } else {
       dashboardView.setAttribute("hidden", "");
       userBar.setAttribute("hidden", "");
+      if (mobileSidebarBtn) mobileSidebarBtn.setAttribute("hidden", "");
       loginView.removeAttribute("hidden");
     }
   }
@@ -775,7 +779,7 @@
 
   async function initAdmin() {
     initThemeToggle();
-    initTabs();
+    initNavigation();
     bindEvents();
 
     const setupBanner = document.getElementById("setup-banner");
