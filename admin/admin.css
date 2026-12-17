@@ -1182,6 +1182,36 @@
     font-size: 0.65rem;
     padding: 2px 7px;
   }
+
+  /* Prevent iOS Safari / mobile auto-zoom on input focus (<16px triggers zoom) */
+  .admin-body input,
+  .admin-body select,
+  .admin-body textarea {
+    font-size: 16px !important;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .admin-modal {
+    padding: var(--space-3);
+  }
+
+  .admin-modal-dialog {
+    max-height: 92dvh;
+    padding: var(--space-4);
+    overscroll-behavior: contain;
+  }
+
+  .admin-modal-header {
+    gap: var(--space-2);
+  }
+
+  .admin-modal-header h2,
+  .admin-modal-title {
+    font-size: 1.05rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (max-width: 480px) {
