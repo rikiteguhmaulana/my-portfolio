@@ -326,6 +326,7 @@
         return;
       }
 
+      document.body.classList.add("is-authenticated");
       loginView.setAttribute("hidden", "");
       dashboardView.removeAttribute("hidden");
       userBar.removeAttribute("hidden");
@@ -334,6 +335,7 @@
       loadDashboardData();
       if (state.jobTracker) state.jobTracker.load();
     } else {
+      document.body.classList.remove("is-authenticated");
       dashboardView.setAttribute("hidden", "");
       userBar.setAttribute("hidden", "");
       if (mobileSidebarBtn) mobileSidebarBtn.setAttribute("hidden", "");
@@ -442,13 +444,23 @@
       });
     }
 
+    const handleLogout = async () => {
+      if (!state.supabase) return;
+      if (typeof window.AdminSidebar?.closeMobile === "function") {
+        window.AdminSidebar.closeMobile();
+      }
+      await state.supabase.auth.signOut();
+      updateAuthUI(null);
+      showToast("Signed out.", "success");
+    };
+
     if (logoutBtn) {
-      logoutBtn.addEventListener("click", async () => {
-        if (!state.supabase) return;
-        await state.supabase.auth.signOut();
-        updateAuthUI(null);
-        showToast("Signed out.", "success");
-      });
+      logoutBtn.addEventListener("click", handleLogout);
+    }
+
+    const sidebarLogoutBtn = document.getElementById("sidebar-logout-btn");
+    if (sidebarLogoutBtn) {
+      sidebarLogoutBtn.addEventListener("click", handleLogout);
     }
 
     // Save Content & Descriptions

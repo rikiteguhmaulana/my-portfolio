@@ -5,9 +5,11 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 .admin-body .container {
+  width: 100%;
   max-width: 100%;
   padding-inline: var(--space-6);
 }
@@ -16,6 +18,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  min-width: 0;
 }
 
 .admin-mobile-sidebar-btn {
@@ -283,6 +286,20 @@
   z-index: 1050;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(3px);
+}
+
+.admin-sidebar-footer {
+  display: none;
+}
+
+.sidebar-logout-btn {
+  color: var(--accent-text);
+}
+
+.sidebar-logout-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
 }
 
 .admin-sidebar-backdrop[hidden] {
@@ -1022,16 +1039,116 @@
     padding-inline: var(--space-4);
   }
 
+  .admin-body .nav-inner {
+    gap: var(--space-2);
+  }
+
+  .admin-header-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: var(--space-2);
+  }
+
+  .admin-header-left .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 0.95rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .admin-header-badge {
+    flex-shrink: 0;
+    margin-left: 6px;
+    padding: 1px 6px;
+    font-size: 0.65rem;
+  }
+
+  .admin-nav-actions {
+    flex-shrink: 0;
+    gap: var(--space-2);
+  }
+
+  .admin-nav-actions .btn-sm {
+    padding: 6px 10px;
+    font-size: var(--text-xs);
+  }
+
+  .admin-mobile-sidebar-btn,
+  #admin-theme-toggle {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
   .admin-user-email {
     display: none;
+  }
+
+  .admin-body.is-authenticated .admin-header-view-site,
+  .admin-body.is-authenticated #logout-btn {
+    display: none;
+  }
+
+  .admin-sidebar {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .admin-sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-top: auto;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+
+  .admin-main {
+    padding: var(--space-6) 0 var(--space-12);
+  }
+
+  .admin-card {
+    padding: var(--space-4);
+  }
+
+  .admin-panel-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .admin-panel-head .btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .admin-photo-grid,
   .admin-form-grid,
   .admin-projects-list,
-  .jt-stats-grid,
   .jt-toolbar {
     grid-template-columns: 1fr;
+  }
+
+  .jt-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .jt-stat-card {
+    padding: var(--space-3);
+    gap: var(--space-1);
+  }
+
+  .jt-stat-label {
+    font-size: 0.65rem;
+  }
+
+  .jt-stat-value {
+    font-size: 1rem;
   }
 
   .jt-search-field {
@@ -1040,5 +1157,39 @@
 
   .admin-span-2 {
     grid-column: span 1;
+  }
+
+  .jt-mobile-card,
+  .jt-mobile-head,
+  .jt-mobile-meta > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .jt-mobile-card .jt-proj-name {
+    font-size: 0.875rem;
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  .jt-mobile-card .jt-client-name {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+
+  .jt-mobile-card .jt-mobile-badges .jt-badge {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-body .container {
+    padding-inline: var(--space-3);
+  }
+
+  .admin-header-left .brand-logo {
+    font-size: 0.875rem;
   }
 }
